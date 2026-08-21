@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Energy Benchmark Calculator — ITAC Tools</title>
+  <meta name="description" content="Benchmark a facility's energy use and cost intensity against its industry peer range, and export the chart for an assessment report.">
+  <link rel="icon" href="assets/brand/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/theme.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("itac-tools-theme");
+        if (t) document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    .eui-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; align-items: start; margin: 20px 0; }
+    @media (max-width: 1080px) { .eui-grid { grid-template-columns: 1fr; } }
+
+    .eui-card {
+      border: 1px solid var(--md-default-fg-color--lightest);
+      border-radius: 8px; background: var(--md-code-bg-color); padding: 20px;
+    }
+    .eui-card h3 { margin: 0 0 10px; font-size: 15px; }
+    .eui-card h3.next { margin-top: 26px; }
+
+    .eui-f { margin: 10px 0 0; }
+    .eui-f > label { display: block; font-size: 0.82rem; color: var(--md-default-fg-color--light); margin-bottom: 4px; }
+    .eui-f input, .eui-f select { width: 100%; padding: 7px 9px; font-size: 0.9rem; }
+    .eui-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .eui-hint { font-size: 0.78rem; color: var(--md-default-fg-color--light); margin-top: 5px; line-height: 1.45; }
+    /* The ITAC term for a field, for anyone used to the report vocabulary. */
+    .eui-itac { font-size: 0.72rem; opacity: 0.7; font-weight: 400; }
+
+    /* Facility identity lives here, above the figure — never inside it, so the
+       exported PNG carries no client-identifying text. */
+    .eui-charthead { margin: 0 0 10px; }
+    .eui-charthead .who { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+    .eui-charthead .what { font-size: 0.82rem; color: var(--md-default-fg-color--light); margin-top: 2px; }
+    ul.eui-defs {
+      margin: 7px 0 0; padding-left: 16px; font-size: 0.78rem;
+      color: var(--md-default-fg-color--light); line-height: 1.5;
+    }
+    ul.eui-defs li { margin: 3px 0; }
+    ul.eui-defs b { color: var(--md-default-fg-color); font-weight: 600; }
+
+    .eui-check { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.86rem; }
+    .eui-check input { width: auto; }
+
+    .eui-note {
+      border: 1px solid var(--color-orange);
+      background: color-mix(in srgb, var(--color-orange) 10%, transparent);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; margin: 16px 0; line-height: 1.5;
+    }
+    .eui-note.bad { border-color: var(--color-crimson); background: color-mix(in srgb, var(--color-crimson) 10%, transparent); }
+
+    table.eui-bills { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    table.eui-bills th {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--md-default-fg-color--light); text-align: left; padding: 4px 3px; font-weight: 600;
+    }
+    /* Bill table only: keep each label on one line so the sub-labels stay aligned.
+       The reference tables in the details block keep the roomier default. */
+    #euiBills thead th { font-size: 0.64rem; letter-spacing: 0.03em; white-space: nowrap; vertical-align: bottom; }
+
+    /* Second header line: what to type, so the column is unambiguous at a glance. */
+    table.eui-bills th span {
+      display: block; font-weight: 400; text-transform: none; white-space: nowrap;
+      letter-spacing: 0; font-size: 0.64rem; opacity: 0.72; margin-top: 1px;
+    }
+    table.eui-bills td { padding: 2px; }
+    table.eui-bills input, table.eui-bills select { width: 100%; padding: 5px 6px; font-size: 0.8rem; }
+    table.eui-bills td.na { text-align: center; color: var(--md-default-fg-color--lightest); font-size: 0.8rem; }
+    .eui-drop { background: none; border: none; color: var(--color-crimson); cursor: pointer; font-size: 1rem; padding: 0 2px; }
+
+    .eui-out {
+      background: var(--surface-sunken); border-radius: 8px;
+      padding: 12px 14px; margin-top: 12px; font-size: 0.85rem; line-height: 1.8;
+    }
+    .eui-out b { font-family: var(--font-mono); }
+    .eui-out .k { color: var(--md-default-fg-color--light); }
+
+    .eui-btn {
+      padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.87rem;
+      background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+      border: 1px solid var(--md-default-fg-color--lightest); font-family: var(--font-sans);
+    }
+    .eui-btn.primary { background: var(--md-primary-fg-color); color: #fff; border-color: var(--md-primary-fg-color); }
+    .eui-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    #euiChartBox {
+      border: 1px solid var(--md-default-fg-color--lightest);
+      border-radius: 8px; background: var(--md-code-bg-color); padding: 10px; overflow-x: auto;
+    }
+    #euiChartBox svg { display: block; max-width: 100%; height: auto; }
+
+    .eui-prose { white-space: pre-wrap; font-size: 0.88rem; line-height: 1.6; }
+
+    details.eui-more { margin-top: 14px; }
+    details.eui-more > summary { cursor: pointer; font-size: 0.84rem; color: var(--md-primary-fg-color); font-weight: 600; }
+    details.eui-more table { margin-top: 10px; }
+    details.eui-more td { font-size: 0.8rem; padding: 3px; border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+
+    .eui-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--color-ink); color: #fff; padding: 9px 18px;
+      border-radius: 999px; font-size: 0.85rem; opacity: 0;
+      transition: opacity 180ms var(--ease-standard); pointer-events: none; z-index: 50;
+    }
+    .eui-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/brand/mark.svg" alt="">
+        ITAC Tools
+      </a>
+      <nav>
+        <a href="leak-rate.html">Leak Rate</a>
+        <a href="power-pattern.html">Power &amp; Efficiency</a>
+        <a href="cold-intake.html">Cold Intake</a>
+        <a href="heat-recovery.html">Heat Recovery</a>
+        <a href="eui-benchmark.html" class="active">Energy Benchmark</a>
+      </nav>
+      <div class="spacer"></div>
+      <button class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Energy benchmark calculator</h1>
+
+    <p class="lead">Compare a facility's energy intensity against the published ITAC benchmark
+      for its NAICS subsector, then export the chart and the write-up for the assessment report.
+      Enter the indices directly, or build them from the annual utility bills. All figures are
+      site energy, as billed.</p>
+
+    <div id="euiStatus"></div>
+
+    <div class="eui-grid">
+
+      <div class="eui-card">
+        <h3>Facility</h3>
+        <div class="eui-f">
+          <label for="euiName">Facility / client name</label>
+          <input type="text" id="euiName" placeholder="e.g. Acme Fabrication, Plant 2">
+        </div>
+        <div class="eui-f">
+          <label for="euiIndustry">Industry peer group</label>
+          <select id="euiIndustry"></select>
+        </div>
+        <div class="eui-2">
+          <div class="eui-f">
+            <label for="euiArea">Plant area, production + office (ft²) <span class="eui-itac">(gross floor area)</span></label>
+            <input type="number" id="euiArea" step="any" placeholder="120000">
+          </div>
+          <div class="eui-f">
+            <label for="euiEmployees">Employees</label>
+            <input type="number" id="euiEmployees" step="any" placeholder="85">
+          </div>
+        </div>
+        <div class="eui-f">
+          <label for="euiSales">Annual sales ($) <span class="eui-itac">(value of shipments)</span></label>
+          <input type="number" id="euiSales" step="any" placeholder="24500000">
+        </div>
+
+        <h3 class="next">Annual utility bills</h3>
+        <table class="eui-bills" id="euiBills">
+          <thead>
+            <tr>
+              <!-- The unit itself comes from the Source dropdown ("Electricity (kWh)"),
+                   so the sub-labels only have to pin down "annual total, not a rate". -->
+              <th style="width:24%">Source</th>
+              <th style="width:19%">Quantity<span>annual</span></th>
+              <th style="width:19%">Energy $<span>yr total</span></th>
+              <th style="width:19%">Demand $<span>yr total</span></th>
+              <th style="width:19%">Other $<span>electric</span></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="eui-btns">
+          <button type="button" class="eui-btn" id="euiAddRow">+ Add source</button>
+          <button type="button" class="eui-btn primary" id="euiApply">Use these values ↓</button>
+        </div>
+        <div class="eui-hint">Twelve consecutive months, one row per source.</div>
+        <ul class="eui-defs">
+          <li><b>Quantity</b> — annual consumption in the source's own unit (kWh, therms, gallons).</li>
+          <li><b>Energy $</b> — total annual dollars for consumption, not the unit rate.</li>
+          <li><b>Demand $</b> — total annual dollars of demand charges, not peak kW.</li>
+          <li><b>Other $</b> <span class="eui-itac">(fees)</span> — delivery, customer charge, riders and taxes. Electric only, which is how ITAC stores it.</li>
+        </ul>
+
+        <div class="eui-out" id="euiReadout">Enter quantities to see the totals.</div>
+
+        <details class="eui-more">
+          <summary>Heat content overrides</summary>
+          <div class="eui-hint">Natural gas heat content varies by utility and month and is
+            usually printed on the bill. Defaults are published averages.</div>
+          <div id="euiHeatContent"></div>
+        </details>
+
+        <h3 class="next">Facility indices</h3>
+        <div id="euiValues"></div>
+
+        <div class="eui-f">
+          <label for="euiTitle">Chart title</label>
+          <input type="text" id="euiTitle" placeholder="Energy Benchmarking Summary">
+        </div>
+        <div class="eui-check">
+          <input type="checkbox" id="euiNoTitle">
+          <label for="euiNoTitle">No title on the chart</label>
+        </div>
+
+        <div class="eui-f">
+          <label>Chart these</label>
+          <div id="euiToggles"></div>
+          <div class="eui-check">
+            <input type="checkbox" id="euiIQR" checked>
+            <label for="euiIQR">Show the 25th–75th percentile band</label>
+          </div>
+        </div>
+
+        <details class="eui-more">
+          <summary>Use a different benchmark set</summary>
+          <div class="eui-f">
+            <input type="file" id="euiCsv" accept=".csv,text/csv">
+          </div>
+          <div class="eui-hint">Same columns as <code>assets/data/eui-benchmarks.csv</code>.
+            This session only.</div>
+        </details>
+      </div>
+
+      <div>
+        <div class="eui-charthead" id="euiChartHead"></div>
+        <div id="euiChartBox"></div>
+        <div class="eui-card" style="margin-top:18px">
+          <h3>Results</h3>
+          <div class="eui-prose" id="euiProse"></div>
+          <div class="eui-btns">
+            <button type="button" class="eui-btn primary" id="euiPng">Save Graph as PNG</button>
+            <button type="button" class="eui-btn" id="euiLatex">Copy LaTeX</button>
+            <button type="button" class="eui-btn" id="euiCopyProse">Copy Write-up</button>
+          </div>
+          <div class="eui-hint">Copy LaTeX gives the TikZ figure, with the
+            <code>\includegraphics</code> line commented at the top for the PNG route.
+            The write-up is escaped for LaTeX.</div>
+
+          <details class="eui-more">
+            <summary>Equations and conversion factors</summary>
+            <table class="eui-bills" style="margin-top:12px">
+              <thead><tr><th style="width:34%">Index</th><th style="width:40%">Equation</th><th>Unit</th></tr></thead>
+              <tbody>
+                <tr><td>Energy per floor area</td><td><code>1000 × MMBtu ÷ ft²</code></td><td>kBtu/ft²·yr</td></tr>
+                <tr><td>Energy per worker</td><td><code>MMBtu ÷ employees</code></td><td>MMBtu/employee·yr</td></tr>
+                <tr><td>Energy per $1000 sales</td><td><code>MMBtu ÷ (sales ÷ 1000)</code></td><td>kBtu/$ <span class="eui-itac">(same number)</span></td></tr>
+                <tr><td>Energy cost index</td><td><code>(energy + demand + other) $ ÷ ft²</code></td><td>$/ft²·yr</td></tr>
+              </tbody>
+            </table>
+            <div class="eui-hint">Matches the three EUI formulas in ITAC Report Guidance → Utility
+              Analysis. MMBtu/$1000 and kBtu/$ are the same quantity written two ways. ITAC
+              publishes no cost benchmark, so the cost index has nothing to chart against.</div>
+            <table class="eui-bills" id="euiFactors" style="margin-top:14px">
+              <thead><tr><th style="width:24%">Source</th><th style="width:16%">Unit</th><th style="width:16%">MMBtu/unit</th><th>Basis</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="eui-hint">The three energy indices normalise one energy total by
+              different denominators — alternative views of one opportunity, never summed.
+              No weather normalisation and no site-to-source conversion is applied; the peer
+              set must be on the same basis.</div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; Southern New England Industrial Training and Assessment Center
+  </footer>
+
+  <div class="eui-toast" id="euiToast"></div>
+
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/eui-metrics.js"></script>
+  <script src="assets/js/eui-chart.js"></script>
+  <script src="assets/js/eui-benchmark.js"></script>
+</body>
+</html>

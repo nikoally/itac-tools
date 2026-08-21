@@ -1,0 +1,67 @@
+naics,industry,metric,unit,low,p25,median,p75,high,n,source,year,notes
+311,Food,area_eui,kBtu/ft2-yr,,,1108,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+311,Food,worker_eui,MMBtu/employee-yr,,,1029.7,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+311,Food,sales_eui,kBtu/$,,,1.5,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+312,Beverage and Tobacco,area_eui,kBtu/ft2-yr,,,736,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+312,Beverage and Tobacco,worker_eui,MMBtu/employee-yr,,,1236.7,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+312,Beverage and Tobacco,sales_eui,kBtu/$,,,1.7,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+313,Textile Mills,area_eui,kBtu/ft2-yr,,,463,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+313,Textile Mills,worker_eui,MMBtu/employee-yr,,,901.0,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+313,Textile Mills,sales_eui,kBtu/$,,,2.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+314,Textile Product Mills,area_eui,kBtu/ft2-yr,,,148,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+314,Textile Product Mills,worker_eui,MMBtu/employee-yr,,,184.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+314,Textile Product Mills,sales_eui,kBtu/$,,,0.9,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+315,Apparel,area_eui,kBtu/ft2-yr,,,79,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+315,Apparel,worker_eui,MMBtu/employee-yr,,,47.7,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+315,Apparel,sales_eui,kBtu/$,,,0.3,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+316,Leather and Allied,area_eui,kBtu/ft2-yr,,,158,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+316,Leather and Allied,worker_eui,MMBtu/employee-yr,,,138.5,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+316,Leather and Allied,sales_eui,kBtu/$,,,0.7,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+321,Wood Products,area_eui,kBtu/ft2-yr,,,771,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+321,Wood Products,worker_eui,MMBtu/employee-yr,,,1281.6,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+321,Wood Products,sales_eui,kBtu/$,,,2.9,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+322,Paper,area_eui,kBtu/ft2-yr,,,2946,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+322,Paper,worker_eui,MMBtu/employee-yr,,,5374.3,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+322,Paper,sales_eui,kBtu/$,,,9.0,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+323,Printing and Related,area_eui,kBtu/ft2-yr,,,158,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+323,Printing and Related,worker_eui,MMBtu/employee-yr,,,192.0,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+323,Printing and Related,sales_eui,kBtu/$,,,0.7,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+324,Petroleum and Coal Products,area_eui,kBtu/ft2-yr,,,26639,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+324,Petroleum and Coal Products,worker_eui,MMBtu/employee-yr,,,37134.1,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+324,Petroleum and Coal Products,sales_eui,kBtu/$,,,4.1,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+325,Chemicals,area_eui,kBtu/ft2-yr,,,3537,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+325,Chemicals,worker_eui,MMBtu/employee-yr,,,5199.0,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+325,Chemicals,sales_eui,kBtu/$,,,4.5,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+326,Plastics and Rubber,area_eui,kBtu/ft2-yr,,,371,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+326,Plastics and Rubber,worker_eui,MMBtu/employee-yr,,,511.9,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+326,Plastics and Rubber,sales_eui,kBtu/$,,,1.3,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+327,Nonmetallic Mineral,area_eui,kBtu/ft2-yr,,,2238,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+327,Nonmetallic Mineral,worker_eui,MMBtu/employee-yr,,,3275.3,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+327,Nonmetallic Mineral,sales_eui,kBtu/$,,,7.9,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+331,Primary Metals,area_eui,kBtu/ft2-yr,,,2166,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+331,Primary Metals,worker_eui,MMBtu/employee-yr,,,4136.6,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+331,Primary Metals,sales_eui,kBtu/$,,,4.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+332,Fabricated Metal,area_eui,kBtu/ft2-yr,,,241,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+332,Fabricated Metal,worker_eui,MMBtu/employee-yr,,,329.3,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+332,Fabricated Metal,sales_eui,kBtu/$,,,1.0,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+333,Machinery,area_eui,kBtu/ft2-yr,,,140,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+333,Machinery,worker_eui,MMBtu/employee-yr,,,152.6,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+333,Machinery,sales_eui,kBtu/$,,,0.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+334,Computer and Electronic,area_eui,kBtu/ft2-yr,,,286,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+334,Computer and Electronic,worker_eui,MMBtu/employee-yr,,,168.3,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+334,Computer and Electronic,sales_eui,kBtu/$,,,0.2,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+335,Electrical Equipment/Appliances,area_eui,kBtu/ft2-yr,,,283,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+335,Electrical Equipment/Appliances,worker_eui,MMBtu/employee-yr,,,226.2,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+335,Electrical Equipment/Appliances,sales_eui,kBtu/$,,,0.5,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+336,Transportation Equipment,area_eui,kBtu/ft2-yr,,,216,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+336,Transportation Equipment,worker_eui,MMBtu/employee-yr,,,226.1,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+336,Transportation Equipment,sales_eui,kBtu/$,,,0.3,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+337,Furniture and Related,area_eui,kBtu/ft2-yr,,,151,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+337,Furniture and Related,worker_eui,MMBtu/employee-yr,,,198.6,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+337,Furniture and Related,sales_eui,kBtu/$,,,0.9,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+339,Miscellaneous,area_eui,kBtu/ft2-yr,,,165,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+339,Miscellaneous,worker_eui,MMBtu/employee-yr,,,139.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+339,Miscellaneous,sales_eui,kBtu/$,,,0.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+31-33,All manufacturing,area_eui,kBtu/ft2-yr,,,1271,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+31-33,All manufacturing,worker_eui,MMBtu/employee-yr,,,1528.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range
+31-33,All manufacturing,sales_eui,kBtu/$,,,2.4,,,,ITAC Report Guidance,,Published benchmark; ITAC publishes no range

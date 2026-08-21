@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Energy Benchmark Tests — ITAC Tools</title>
+  <link rel="icon" href="../assets/brand/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("itac-tools-theme");
+        if (t) document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    .sum { display: flex; gap: 28px; align-items: baseline; margin: 22px 0 8px; flex-wrap: wrap; }
+    .sum .n { font-family: var(--font-mono); font-size: 30px; font-weight: 500; }
+    .pass { color: var(--color-green); }
+    .fail { color: var(--color-crimson); }
+    .grp { margin: 20px 0 6px; font-weight: 600; font-size: 15px; }
+    ul.res { list-style: none; padding: 0; margin: 0; }
+    ul.res li {
+      font-family: var(--font-mono); font-size: 0.78rem; padding: 3px 0 3px 22px;
+      position: relative; line-height: 1.5;
+    }
+    ul.res li::before { position: absolute; left: 2px; }
+    ul.res li.ok::before { content: "✓"; color: var(--color-green); }
+    ul.res li.no::before { content: "✕"; color: var(--color-crimson); }
+    ul.res li.no { color: var(--color-crimson); }
+    ul.res li .why { display: block; padding-left: 10px; opacity: 0.85; white-space: pre-wrap; }
+    .file { margin-top: 30px; padding-top: 6px; border-top: 1px solid var(--md-default-fg-color--lightest); }
+    .file h2 { font-size: 17px; margin: 14px 0 4px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="../index.html">
+        <img class="brand-mark" src="../assets/brand/mark.svg" alt="">
+        ITAC Tools
+      </a>
+      <nav><a href="../eui-benchmark.html">Energy Benchmark</a></nav>
+      <div class="spacer"></div>
+      <button class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Energy benchmark test suite</h1>
+    <p class="lead">Runs <code>test/eui-metrics.test.js</code>, <code>test/eui-chart.test.js</code>
+      and <code>test/eui-benchmarks.test.js</code> — the same files CI runs under
+      <code>npm test</code> — in the browser, so the suite can be demonstrated on a machine
+      with no Node installed.</p>
+
+    <div class="sum" id="sum"><span class="n">…</span> running</div>
+    <div id="out"></div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; Southern New England Industrial Training and Assessment Center
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script>
+  // Minimal shims for node:test and node:assert/strict, so the shipped test
+  // files run unmodified in a browser. Deliberately small: enough surface for
+  // the assertions the suite actually uses, and nothing more.
+  (function () {
+    const FILES = ['eui-metrics.test.js', 'eui-chart.test.js', 'eui-benchmarks.test.js'];
+    const ENGINE = ['eui-metrics.js', 'eui-chart.js'];
+
+    function deepEqual(a, b) {
+      if (Object.is(a, b)) return true;
+      if (typeof a !== typeof b || a === null || b === null) return false;
+      if (typeof a !== 'object') return false;
+      if (Array.isArray(a) !== Array.isArray(b)) return false;
+      const ka = Object.keys(a), kb = Object.keys(b);
+      if (ka.length !== kb.length) return false;
+      return ka.every(function (k) { return deepEqual(a[k], b[k]); });
+    }
+
+    function show(v) {
+      try { return typeof v === 'string' ? JSON.stringify(v) : JSON.stringify(v); }
+      catch (e) { return String(v); }
+    }
+
+    function fail(msg) { throw new Error(msg); }
+
+    const assert = {
+      ok: function (v, m) { if (!v) fail(m || 'expected truthy, got ' + show(v)); },
+      equal: function (a, b, m) { if (!Object.is(a, b)) fail(m || show(a) + ' !== ' + show(b)); },
+      notEqual: function (a, b, m) { if (Object.is(a, b)) fail(m || 'expected not ' + show(b)); },
+      deepEqual: function (a, b, m) { if (!deepEqual(a, b)) fail(m || show(a) + ' deep!== ' + show(b)); },
+      match: function (s, re, m) { if (!re.test(s)) fail(m || show(s).slice(0, 160) + ' does not match ' + re); },
+      throws: function (fn, m) {
+        let threw = false;
+        try { fn(); } catch (e) { threw = true; }
+        if (!threw) fail(m || 'expected a throw');
+      }
+    };
+    assert.deepStrictEqual = assert.deepEqual;
+    assert.strictEqual = assert.equal;
+
+    const results = [];
+    let stack = [];
+
+    function record(name, fn) {
+      const full = stack.concat([name]).join(' › ');
+      try { fn(); results.push({ name: full, ok: true }); }
+      catch (e) { results.push({ name: full, ok: false, why: e && e.message ? e.message : String(e) }); }
+    }
+    function test(name, fn) { record(name, fn); }
+    test.describe = function (name, fn) {
+      stack.push(name);
+      try { fn(); }
+      catch (e) { results.push({ name: stack.join(' › '), ok: false, why: 'suite body threw: ' + e.message }); }
+      stack.pop();
+    };
+    test.it = test;
+    test.test = test;
+
+    function get(url) {
+      return fetch(url, { cache: 'no-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url);
+        return r.text();
+      });
+    }
+
+    Promise.all(
+      ENGINE.map(function (f) { return get('../assets/js/' + f); })
+        .concat([get('../assets/data/eui-benchmarks.csv')])
+        .concat(FILES.map(function (f) { return get(f); }))
+    ).then(function (all) {
+      const engineSrc = all.slice(0, ENGINE.length);
+      const csv = all[ENGINE.length];
+      const testSrc = all.slice(ENGINE.length + 1);
+
+      // Same trick as test/helpers/load-eui.js: run each browser IIFE against a
+      // bare `window` object and keep whatever it attaches.
+      const win = {};
+      engineSrc.forEach(function (code) { new Function('window', code)(win); });
+
+      const helper = {
+        EUIMetrics: win.EUIMetrics,
+        EUIChart: win.EUIChart,
+        readBenchmarkCSV: function () { return csv; },
+        band: function (over) {
+          return Object.assign({
+            naics: '332', industry: 'Test Industry', metric: 'area_eui', unit: 'kBtu/ft2-yr',
+            low: 25, p25: 50, median: 85, p75: 130, high: 260, n: null,
+            source: 'test', year: '2024', notes: ''
+          }, over || {});
+        }
+      };
+
+      function require(id) {
+        if (id === 'node:test') return test;
+        if (id === 'node:assert/strict' || id === 'node:assert') return assert;
+        if (id.indexOf('load-eui') !== -1) return helper;
+        throw new Error('unstubbed require: ' + id);
+      }
+
+      const byFile = [];
+      testSrc.forEach(function (code, i) {
+        const before = results.length;
+        stack = [];
+        try {
+          new Function('require', 'module', 'exports', code)(require, { exports: {} }, {});
+        } catch (e) {
+          results.push({ name: FILES[i] + ' (failed to load)', ok: false, why: e.message });
+        }
+        byFile.push({ file: FILES[i], from: before, to: results.length });
+      });
+
+      render(byFile);
+    }).catch(function (err) {
+      document.getElementById('sum').innerHTML =
+        '<span class="n fail">!</span> could not load the suite — ' + err.message +
+        '. Serve the folder over HTTP rather than opening this file from disk.';
+    });
+
+    function render(byFile) {
+      const passed = results.filter(function (r) { return r.ok; }).length;
+      const failed = results.length - passed;
+      document.getElementById('sum').innerHTML =
+        '<span class="n pass">' + passed + '</span> passed' +
+        '<span class="n ' + (failed ? 'fail' : '') + '">' + failed + '</span> failed' +
+        '<span class="n">' + results.length + '</span> total';
+      document.title = (failed ? '✕ ' : '✓ ') + passed + '/' + results.length + ' — Energy Benchmark Tests';
+
+      const out = document.getElementById('out');
+      out.innerHTML = byFile.map(function (f) {
+        const slice = results.slice(f.from, f.to);
+        const bad = slice.filter(function (r) { return !r.ok; }).length;
+        return '<div class="file"><h2>' + f.file + ' <span class="' + (bad ? 'fail' : 'pass') + '">' +
+          (bad ? bad + ' failing' : 'all ' + slice.length + ' passing') + '</span></h2><ul class="res">' +
+          slice.map(function (r) {
+            return '<li class="' + (r.ok ? 'ok' : 'no') + '">' + esc(r.name) +
+              (r.ok ? '' : '<span class="why">' + esc(r.why) + '</span>') + '</li>';
+          }).join('') + '</ul></div>';
+      }).join('');
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
